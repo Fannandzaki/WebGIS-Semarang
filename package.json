@@ -1,0 +1,10 @@
+{
+  "name": "webgis-semarang-iklim-mikro",
+  "version": "2.0.0",
+  "private": true,
+  "description": "WebGIS Monitoring Iklim Mikro & Lingkungan Kota Semarang (qgis2web + ThingSpeak IoT)",
+  "scripts": {
+    "config": "node generate-config.js",
+    "start": "node generate-config.js && npx serve ."
+  }
+}

@@ -1,0 +1,4315 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta
+      name="viewport"
+      content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="stylesheet" href="css/leaflet.css" />
+    <link rel="stylesheet" href="css/L.Control.Layers.Tree.css" />
+    <link rel="stylesheet" href="css/L.Control.Locate.min.css" />
+    <link rel="stylesheet" href="css/qgis2web.css" />
+    <link rel="stylesheet" href="css/fontawesome-all.min.css" />
+    <link rel="stylesheet" href="css/leaflet-search.css" />
+    <link rel="stylesheet" href="css/leaflet.photon.css" />
+    <link rel="stylesheet" href="css/leaflet-measure.css" />
+    <link rel="stylesheet" href="./custom_code/custom.css" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Peta Interaktif | Monitoring Iklim Mikro Kota Semarang</title>
+  </head>
+  <body class="map-page">
+    <header class="top-nav">
+      <a href="index.html" class="nav-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path>
+            <circle cx="12" cy="9" r="2.5"></circle>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">WebGIS Semarang</span>
+          <span class="brand-sub">Monitoring Iklim Mikro &amp; Lingkungan</span>
+        </span>
+      </a>
+
+      <nav aria-label="Navigasi Utama">
+        <ul class="nav-links" id="nav-links">
+          <li>
+            <a href="index.html"><i class="fas fa-home" aria-hidden="true"></i> Beranda</a>
+          </li>
+          <li>
+            <a href="maps.html" class="active"><i class="fas fa-map-pin" aria-hidden="true"></i> Peta Interaktif</a>
+          </li>
+          <li>
+            <a href="about.html"><i class="fas fa-user" aria-hidden="true"></i> Tim</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="nav-status-pill" title="Status koneksi ThingSpeak">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="nav-last-update">Memuat...</span>
+        </div>
+        <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="map-workspace" id="map-workspace">
+      <!-- Peta Interaktif Full-Viewport QGIS2Web Semarang -->
+      <section class="webgis-content" id="map" aria-label="Peta Interaktif Kota Semarang"></section>
+
+      <!-- Tombol Buka Slide-Over Drawer Statistik -->
+      <button
+        id="toggle-statistics"
+        class="drawer-open-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="statistics-section"
+        title="Buka Panel Statistik Real-Time"
+      >
+        <i class="fas fa-chart-line" aria-hidden="true"></i>
+        <span class="btn-label">Statistik Real-Time</span>
+      </button>
+
+      <!-- Slide-Over Drawer Statistik Real-Time 9 Titik & Grafik ThingSpeak -->
+      <aside class="stats-drawer" id="statistics-section" aria-label="Panel Statistik Real-Time">
+        <div class="drawer-header">
+          <div class="drawer-title-group">
+            <h2>Statistik Real-Time (9 Titik)</h2>
+            <p>Telemetri suhu, kelembaban, dan grafik ThingSpeak Kota Semarang</p>
+          </div>
+          <button
+            id="close-drawer-btn"
+            class="drawer-close-btn"
+            type="button"
+            aria-label="Tutup panel statistik"
+            title="Tutup panel (Esc)"
+          >
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="drawer-toolbar">
+          <div class="drawer-status-row">
+            <span class="drawer-status-text">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="last-update">Memuat data ThingSpeak...</span>
+            </span>
+            <button id="refresh-data-btn" class="btn btn-secondary btn-sm" type="button">
+              <i class="fas fa-sync-alt" aria-hidden="true"></i> Refresh
+            </button>
+          </div>
+          <div class="zone-filters" role="group" aria-label="Filter zona pemantauan">
+            <button class="zone-btn active" data-filter="all" type="button">Semua (9)</button>
+            <button class="zone-btn" data-filter="ch1" type="button">Ch1 Pesisir</button>
+            <button class="zone-btn" data-filter="ch2" type="button">Ch2 Heritage</button>
+            <button class="zone-btn" data-filter="ch3" type="button">Ch3 Pusat Kota</button>
+            <button class="zone-btn" data-filter="ch4" type="button">Ch4 Atas</button>
+          </div>
+        </div>
+
+        <div class="drawer-body">
+          <div class="config-warning-banner" id="config-warning">
+            Konfigurasi ThingSpeak belum tersedia. Salin <code>.env.example</code> menjadi <code>.env</code>, isi Channel ID serta Read API Key Anda, lalu jalankan <code>node generate-config.js</code>.
+          </div>
+
+            <div class="station-wrapper drawer-station-card" data-zone="ch1">
+              <div class="drawer-station-head">
+                <div>
+                  <h4>Titik 1 — Tanjung Emas</h4>
+                  <p class="drawer-station-coord" id="coordinate1">-6.95346 | 110.42754</p>
+                </div>
+                <div class="drawer-zone-meta">
+                  <span class="drawer-zone-badge">Pesisir (Ch1)</span>
+                  <p class="drawer-channel-id" data-channel-label="ch1">ID: --</p>
+                </div>
+              </div>
+
+              <div class="drawer-metrics-row">
+                <div class="drawer-metric temp">
+                  <div class="block-title">Suhu Udara</div>
+                  <div class="value" id="suhu-titik1">--</div>
+                </div>
+                <div class="drawer-metric hum">
+                  <div class="block-title">Kelembaban</div>
+                  <div class="value" id="kelembaban-titik1">--</div>
+                </div>
+                <div class="drawer-metric">
+                  <div class="block-title">Ketinggian Air (Rob)</div>
+                  <div class="value" id="extra-titik1">--</div>
+                </div>
+              </div>
+
+              <div class="drawer-charts-grid">
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-thermometer-half" style="color: #C2410C;" aria-hidden="true"></i>
+                    Grafik Suhu Titik 1
+                  </div>
+                  <iframe
+                    title="Grafik Suhu Titik 1"
+                    loading="lazy"
+                    data-channel="ch1"
+                    data-chart="1"
+                    data-color="%23C2410C"
+                  ></iframe>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-tint" style="color: #0369A1;" aria-hidden="true"></i>
+                    Grafik Kelembaban Titik 1
+                  </div>
+                  <iframe
+                    title="Grafik Kelembaban Titik 1"
+                    loading="lazy"
+                    data-channel="ch1"
+                    data-chart="2"
+                    data-color="%230369A1"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+
+            <div class="station-wrapper drawer-station-card" data-zone="ch1">
+              <div class="drawer-station-head">
+                <div>
+                  <h4>Titik 2 — Pantai Marina</h4>
+                  <p class="drawer-station-coord" id="coordinate2">-6.95468 | 110.39308</p>
+                </div>
+                <div class="drawer-zone-meta">
+                  <span class="drawer-zone-badge">Pesisir (Ch1)</span>
+                  <p class="drawer-channel-id" data-channel-label="ch1">ID: --</p>
+                </div>
+              </div>
+
+              <div class="drawer-metrics-row">
+                <div class="drawer-metric temp">
+                  <div class="block-title">Suhu Udara</div>
+                  <div class="value" id="suhu-titik2">--</div>
+                </div>
+                <div class="drawer-metric hum">
+                  <div class="block-title">Kelembaban</div>
+                  <div class="value" id="kelembaban-titik2">--</div>
+                </div>
+                <div class="drawer-metric">
+                  <div class="block-title">Kecepatan Angin &amp; UV</div>
+                  <div class="value" id="extra-titik2">--</div>
+                </div>
+              </div>
+
+              <div class="drawer-charts-grid">
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-thermometer-half" style="color: #C2410C;" aria-hidden="true"></i>
+                    Grafik Suhu Titik 2
+                  </div>
+                  <iframe
+                    title="Grafik Suhu Titik 2"
+                    loading="lazy"
+                    data-channel="ch1"
+                    data-chart="4"
+                    data-color="%23C2410C"
+                  ></iframe>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-tint" style="color: #0369A1;" aria-hidden="true"></i>
+                    Grafik Kelembaban Titik 2
+                  </div>
+                  <iframe
+                    title="Grafik Kelembaban Titik 2"
+                    loading="lazy"
+                    data-channel="ch1"
+                    data-chart="5"
+                    data-color="%230369A1"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+
+            <div class="station-wrapper drawer-station-card" data-zone="ch2">
+              <div class="drawer-station-head">
+                <div>
+                  <h4>Titik 3 — Kota Lama (Taman Srigunting)</h4>
+                  <p class="drawer-station-coord" id="coordinate3">-6.96732 | 110.42854</p>
+                </div>
+                <div class="drawer-zone-meta">
+                  <span class="drawer-zone-badge">Heritage &amp; Industri (Ch2)</span>
+                  <p class="drawer-channel-id" data-channel-label="ch2">ID: --</p>
+                </div>
+              </div>
+
+              <div class="drawer-metrics-row">
+                <div class="drawer-metric temp">
+                  <div class="block-title">Suhu Udara</div>
+                  <div class="value" id="suhu-titik3">--</div>
+                </div>
+                <div class="drawer-metric hum">
+                  <div class="block-title">Kelembaban</div>
+                  <div class="value" id="kelembaban-titik3">--</div>
+                </div>
+                <div class="drawer-metric">
+                  <div class="block-title">Kualitas Udara (MQ-135)</div>
+                  <div class="value" id="extra-titik3">--</div>
+                </div>
+              </div>
+
+              <div class="drawer-charts-grid">
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-thermometer-half" style="color: #C2410C;" aria-hidden="true"></i>
+                    Grafik Suhu Titik 3
+                  </div>
+                  <iframe
+                    title="Grafik Suhu Titik 3"
+                    loading="lazy"
+                    data-channel="ch2"
+                    data-chart="1"
+                    data-color="%23C2410C"
+                  ></iframe>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-tint" style="color: #0369A1;" aria-hidden="true"></i>
+                    Grafik Kelembaban Titik 3
+                  </div>
+                  <iframe
+                    title="Grafik Kelembaban Titik 3"
+                    loading="lazy"
+                    data-channel="ch2"
+                    data-chart="2"
+                    data-color="%230369A1"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+
+            <div class="station-wrapper drawer-station-card" data-zone="ch2">
+              <div class="drawer-station-head">
+                <div>
+                  <h4>Titik 4 — Kawasan Industri Terboyo</h4>
+                  <p class="drawer-station-coord" id="coordinate4">-6.95929 | 110.46844</p>
+                </div>
+                <div class="drawer-zone-meta">
+                  <span class="drawer-zone-badge">Heritage &amp; Industri (Ch2)</span>
+                  <p class="drawer-channel-id" data-channel-label="ch2">ID: --</p>
+                </div>
+              </div>
+
+              <div class="drawer-metrics-row">
+                <div class="drawer-metric temp">
+                  <div class="block-title">Suhu Udara</div>
+                  <div class="value" id="suhu-titik4">--</div>
+                </div>
+                <div class="drawer-metric hum">
+                  <div class="block-title">Kelembaban</div>
+                  <div class="value" id="kelembaban-titik4">--</div>
+                </div>
+                <div class="drawer-metric">
+                  <div class="block-title">Gas, Partikulat &amp; Bising</div>
+                  <div class="value" id="extra-titik4">--</div>
+                </div>
+              </div>
+
+              <div class="drawer-charts-grid">
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-thermometer-half" style="color: #C2410C;" aria-hidden="true"></i>
+                    Grafik Suhu Titik 4
+                  </div>
+                  <iframe
+                    title="Grafik Suhu Titik 4"
+                    loading="lazy"
+                    data-channel="ch2"
+                    data-chart="4"
+                    data-color="%23C2410C"
+                  ></iframe>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-tint" style="color: #0369A1;" aria-hidden="true"></i>
+                    Grafik Kelembaban Titik 4
+                  </div>
+                  <iframe
+                    title="Grafik Kelembaban Titik 4"
+                    loading="lazy"
+                    data-channel="ch2"
+                    data-chart="5"
+                    data-color="%230369A1"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+
+            <div class="station-wrapper drawer-station-card" data-zone="ch3">
+              <div class="drawer-station-head">
+                <div>
+                  <h4>Titik 5 — Simpang Lima</h4>
+                  <p class="drawer-station-coord" id="coordinate5">-6.99091 | 110.42137</p>
+                </div>
+                <div class="drawer-zone-meta">
+                  <span class="drawer-zone-badge">Pusat Kota (Ch3)</span>
+                  <p class="drawer-channel-id" data-channel-label="ch3">ID: --</p>
+                </div>
+              </div>
+
+              <div class="drawer-metrics-row">
+                <div class="drawer-metric temp">
+                  <div class="block-title">Suhu Udara</div>
+                  <div class="value" id="suhu-titik5">--</div>
+                </div>
+                <div class="drawer-metric hum">
+                  <div class="block-title">Kelembaban</div>
+                  <div class="value" id="kelembaban-titik5">--</div>
+                </div>
+                <div class="drawer-metric">
+                  <div class="block-title">Kualitas Udara (CO) &amp; Bising</div>
+                  <div class="value" id="extra-titik5">--</div>
+                </div>
+              </div>
+
+              <div class="drawer-charts-grid">
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-thermometer-half" style="color: #C2410C;" aria-hidden="true"></i>
+                    Grafik Suhu Titik 5
+                  </div>
+                  <iframe
+                    title="Grafik Suhu Titik 5"
+                    loading="lazy"
+                    data-channel="ch3"
+                    data-chart="1"
+                    data-color="%23C2410C"
+                  ></iframe>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-tint" style="color: #0369A1;" aria-hidden="true"></i>
+                    Grafik Kelembaban Titik 5
+                  </div>
+                  <iframe
+                    title="Grafik Kelembaban Titik 5"
+                    loading="lazy"
+                    data-channel="ch3"
+                    data-chart="2"
+                    data-color="%230369A1"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+
+            <div class="station-wrapper drawer-station-card" data-zone="ch3">
+              <div class="drawer-station-head">
+                <div>
+                  <h4>Titik 6 — Lawang Sewu</h4>
+                  <p class="drawer-station-coord" id="coordinate6">-6.98510 | 110.41065</p>
+                </div>
+                <div class="drawer-zone-meta">
+                  <span class="drawer-zone-badge">Pusat Kota (Ch3)</span>
+                  <p class="drawer-channel-id" data-channel-label="ch3">ID: --</p>
+                </div>
+              </div>
+
+              <div class="drawer-metrics-row">
+                <div class="drawer-metric temp">
+                  <div class="block-title">Suhu Udara</div>
+                  <div class="value" id="suhu-titik6">--</div>
+                </div>
+                <div class="drawer-metric hum">
+                  <div class="block-title">Kelembaban</div>
+                  <div class="value" id="kelembaban-titik6">--</div>
+                </div>
+                <div class="drawer-metric">
+                  <div class="block-title">Intensitas Cahaya &amp; AQI</div>
+                  <div class="value" id="extra-titik6">--</div>
+                </div>
+              </div>
+
+              <div class="drawer-charts-grid">
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-thermometer-half" style="color: #C2410C;" aria-hidden="true"></i>
+                    Grafik Suhu Titik 6
+                  </div>
+                  <iframe
+                    title="Grafik Suhu Titik 6"
+                    loading="lazy"
+                    data-channel="ch3"
+                    data-chart="4"
+                    data-color="%23C2410C"
+                  ></iframe>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-tint" style="color: #0369A1;" aria-hidden="true"></i>
+                    Grafik Kelembaban Titik 6
+                  </div>
+                  <iframe
+                    title="Grafik Kelembaban Titik 6"
+                    loading="lazy"
+                    data-channel="ch3"
+                    data-chart="5"
+                    data-color="%230369A1"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+
+            <div class="station-wrapper drawer-station-card" data-zone="ch4">
+              <div class="drawer-station-head">
+                <div>
+                  <h4>Titik 7 — Kampus UNDIP Tembalang</h4>
+                  <p class="drawer-station-coord" id="coordinate7">-7.05106 | 110.43773</p>
+                </div>
+                <div class="drawer-zone-meta">
+                  <span class="drawer-zone-badge">Semarang Atas (Ch4)</span>
+                  <p class="drawer-channel-id" data-channel-label="ch4">ID: --</p>
+                </div>
+              </div>
+
+              <div class="drawer-metrics-row">
+                <div class="drawer-metric temp">
+                  <div class="block-title">Suhu Udara</div>
+                  <div class="value" id="suhu-titik7">--</div>
+                </div>
+                <div class="drawer-metric hum">
+                  <div class="block-title">Kelembaban</div>
+                  <div class="value" id="kelembaban-titik7">--</div>
+                </div>
+                <div class="drawer-metric">
+                  <div class="block-title">Tekanan Udara (BMP280)</div>
+                  <div class="value" id="extra-titik7">--</div>
+                </div>
+              </div>
+
+              <div class="drawer-charts-grid">
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-thermometer-half" style="color: #C2410C;" aria-hidden="true"></i>
+                    Grafik Suhu Titik 7
+                  </div>
+                  <iframe
+                    title="Grafik Suhu Titik 7"
+                    loading="lazy"
+                    data-channel="ch4"
+                    data-chart="1"
+                    data-color="%23C2410C"
+                  ></iframe>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-tint" style="color: #0369A1;" aria-hidden="true"></i>
+                    Grafik Kelembaban Titik 7
+                  </div>
+                  <iframe
+                    title="Grafik Kelembaban Titik 7"
+                    loading="lazy"
+                    data-channel="ch4"
+                    data-chart="2"
+                    data-color="%230369A1"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+
+            <div class="station-wrapper drawer-station-card" data-zone="ch4">
+              <div class="drawer-station-head">
+                <div>
+                  <h4>Titik 8 — Goa Kreo / Waduk Jatibarang</h4>
+                  <p class="drawer-station-coord" id="coordinate8">-7.03680 | 110.34722</p>
+                </div>
+                <div class="drawer-zone-meta">
+                  <span class="drawer-zone-badge">Semarang Atas (Ch4)</span>
+                  <p class="drawer-channel-id" data-channel-label="ch4">ID: --</p>
+                </div>
+              </div>
+
+              <div class="drawer-metrics-row">
+                <div class="drawer-metric temp">
+                  <div class="block-title">Suhu Udara</div>
+                  <div class="value" id="suhu-titik8">--</div>
+                </div>
+                <div class="drawer-metric hum">
+                  <div class="block-title">Kelembaban</div>
+                  <div class="value" id="kelembaban-titik8">--</div>
+                </div>
+                <div class="drawer-metric">
+                  <div class="block-title">Kelembapan Tanah &amp; Air</div>
+                  <div class="value" id="extra-titik8">--</div>
+                </div>
+              </div>
+
+              <div class="drawer-charts-grid">
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-thermometer-half" style="color: #C2410C;" aria-hidden="true"></i>
+                    Grafik Suhu Titik 8
+                  </div>
+                  <iframe
+                    title="Grafik Suhu Titik 8"
+                    loading="lazy"
+                    data-channel="ch4"
+                    data-chart="4"
+                    data-color="%23C2410C"
+                  ></iframe>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-tint" style="color: #0369A1;" aria-hidden="true"></i>
+                    Grafik Kelembaban Titik 8
+                  </div>
+                  <iframe
+                    title="Grafik Kelembaban Titik 8"
+                    loading="lazy"
+                    data-channel="ch4"
+                    data-chart="5"
+                    data-color="%230369A1"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+
+            <div class="station-wrapper drawer-station-card" data-zone="ch4">
+              <div class="drawer-station-head">
+                <div>
+                  <h4>Titik 9 — Banyumanik</h4>
+                  <p class="drawer-station-coord" id="coordinate9">-7.06230 | 110.42182</p>
+                </div>
+                <div class="drawer-zone-meta">
+                  <span class="drawer-zone-badge">Semarang Atas (Ch4)</span>
+                  <p class="drawer-channel-id" data-channel-label="ch4">ID: --</p>
+                </div>
+              </div>
+
+              <div class="drawer-metrics-row">
+                <div class="drawer-metric temp">
+                  <div class="block-title">Suhu Udara</div>
+                  <div class="value" id="suhu-titik9">--</div>
+                </div>
+                <div class="drawer-metric hum">
+                  <div class="block-title">Kelembaban</div>
+                  <div class="value" id="kelembaban-titik9">--</div>
+                </div>
+                <div class="drawer-metric">
+                  <div class="block-title">Zona Pemantauan</div>
+                  <div class="value" style="font-size: 0.85rem;">Semarang Atas</div>
+                </div>
+              </div>
+
+              <div class="drawer-charts-grid">
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-thermometer-half" style="color: #C2410C;" aria-hidden="true"></i>
+                    Grafik Suhu Titik 9
+                  </div>
+                  <iframe
+                    title="Grafik Suhu Titik 9"
+                    loading="lazy"
+                    data-channel="ch4"
+                    data-chart="7"
+                    data-color="%23C2410C"
+                  ></iframe>
+                </div>
+                <div class="chart-panel">
+                  <div class="chart-panel-title">
+                    <i class="fas fa-tint" style="color: #0369A1;" aria-hidden="true"></i>
+                    Grafik Kelembaban Titik 9
+                  </div>
+                  <iframe
+                    title="Grafik Kelembaban Titik 9"
+                    loading="lazy"
+                    data-channel="ch4"
+                    data-chart="8"
+                    data-color="%230369A1"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Script Peta QGIS2Web Kota Semarang -->
+    <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/L.Control.Locate.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="js/leaflet-search.js"></script>
+        <script src="data/Jalan_utm_1.js"></script>
+        <script src="data/ADMINISTRASIDESA_AR_25K_2.js"></script>
+        <script src="data/radiuspemantauan_3.js"></script>
+        <script src="data/titikpemantauanutm_4.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[-7.10770941573068,110.23381412839878],[-6.926448213507152,110.5643680668452]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    var img = popup._contentNode.querySelector('td img');
+                    if (img) {
+                        // If already loaded (cache), update immediately
+                        if (img.complete && img.naturalHeight > 0) {
+                            popup.update();
+                        } else {
+                            img.addEventListener('load', function() {
+                                popup.update();
+                            });
+                            img.addEventListener('error', function() {
+                                popup.update();
+                            });
+                        }
+                    }
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        L.control.locate({locateOptions: {maxZoom: 19}}).addTo(map);
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_GoogleSatellite_0');
+        map.getPane('pane_GoogleSatellite_0').style.zIndex = 400;
+        var layer_GoogleSatellite_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            pane: 'pane_GoogleSatellite_0',
+            opacity: 1.0,
+            attribution: '<a href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 20
+        });
+        layer_GoogleSatellite_0;
+        map.addLayer(layer_GoogleSatellite_0);
+        function pop_Jalan_utm_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['NAMRJL'] !== null ? autolinker.link(String(feature.properties['NAMRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KONRJL'] !== null ? autolinker.link(String(feature.properties['KONRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['MATRJL'] !== null ? autolinker.link(String(feature.properties['MATRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['FGSRJL'] !== null ? autolinker.link(String(feature.properties['FGSRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['UTKRJL'] !== null ? autolinker.link(String(feature.properties['UTKRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['TOLRJL'] !== null ? autolinker.link(String(feature.properties['TOLRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WLYRJL'] !== null ? autolinker.link(String(feature.properties['WLYRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['AUTRJL'] !== null ? autolinker.link(String(feature.properties['AUTRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KLSRJL'] !== null ? autolinker.link(String(feature.properties['KLSRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['SPCRJL'] !== null ? autolinker.link(String(feature.properties['SPCRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['JPARJL'] !== null ? autolinker.link(String(feature.properties['JPARJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ARHRJL'] !== null ? autolinker.link(String(feature.properties['ARHRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['STARJL'] !== null ? autolinker.link(String(feature.properties['STARJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KLLRJL'] !== null ? autolinker.link(String(feature.properties['KLLRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['MEDRJL'] !== null ? autolinker.link(String(feature.properties['MEDRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['LOCRJL'] !== null ? autolinker.link(String(feature.properties['LOCRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['JARRJL'] !== null ? autolinker.link(String(feature.properties['JARRJL']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['FCODE'] !== null ? autolinker.link(String(feature.properties['FCODE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['REMARK'] !== null ? autolinker.link(String(feature.properties['REMARK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['SRS_ID'] !== null ? autolinker.link(String(feature.properties['SRS_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['LCODE'] !== null ? autolinker.link(String(feature.properties['LCODE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['METADATA'] !== null ? autolinker.link(String(feature.properties['METADATA']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['SHAPE_Leng'] !== null ? autolinker.link(String(feature.properties['SHAPE_Leng']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Jalan_utm_1_0() {
+            return {
+                pane: 'pane_Jalan_utm_1',
+                opacity: 1,
+                color: 'rgba(255,158,23,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Jalan_utm_1');
+        map.getPane('pane_Jalan_utm_1').style.zIndex = 401;
+        map.getPane('pane_Jalan_utm_1').style['mix-blend-mode'] = 'normal';
+        var layer_Jalan_utm_1 = new L.geoJson(json_Jalan_utm_1, {
+            attribution: '',
+            interactive: true,
+            renderer: L.canvas({ pane: 'pane_Jalan_utm_1' }),
+            dataVar: 'json_Jalan_utm_1',
+            layerName: 'layer_Jalan_utm_1',
+            pane: 'pane_Jalan_utm_1',
+            onEachFeature: pop_Jalan_utm_1,
+            style: style_Jalan_utm_1_0,
+        });
+        bounds_group.addLayer(layer_Jalan_utm_1);
+        map.addLayer(layer_Jalan_utm_1);
+        function pop_ADMINISTRASIDESA_AR_25K_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">NAMOBJ</th>\
+                        <td>' + (feature.properties['NAMOBJ'] !== null ? autolinker.link(String(feature.properties['NAMOBJ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">REMARK</th>\
+                        <td>' + (feature.properties['REMARK'] !== null ? autolinker.link(String(feature.properties['REMARK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="FCODE" colspan="2"><strong>FCODE</strong><br />' + (feature.properties['FCODE'] !== null ? autolinker.link(String(feature.properties['FCODE']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">SHAPE_Leng</th>\
+                        <td>' + (feature.properties['SHAPE_Leng'] !== null ? autolinker.link(String(feature.properties['SHAPE_Leng']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">SHAPE_Area</th>\
+                        <td>' + (feature.properties['SHAPE_Area'] !== null ? autolinker.link(String(feature.properties['SHAPE_Area']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+            layer.on({
+                mouseover: function(e) {
+                    var target = e.target;
+                    target.setStyle({
+                        fillOpacity: 0.72,
+                        opacity: 1.0,
+                        weight: 1.5,
+                        color: '#0F172A'
+                    });
+                    if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
+                        target.bringToFront();
+                    }
+                },
+                mouseout: function(e) {
+                    layer_ADMINISTRASIDESA_AR_25K_2.resetStyle(e.target);
+                }
+            });
+        }
+
+        function style_ADMINISTRASIDESA_AR_25K_2_0(feature) {
+            switch(String(feature.properties['NAMOBJ'])) {
+                case 'Bambankerep':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(200,187,89,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bandarharjo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(29,215,221,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bandarjo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(163,209,106,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bandungrejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(109,213,78,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bangetayu Kulon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(119,216,128,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bangetayu Wetan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(188,203,71,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bangunharjo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(145,15,221,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Banjardowo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(203,149,41,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Banjarejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(208,227,99,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Banyumanik':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(58,32,231,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Banyumeneng':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(144,220,85,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Barusari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(226,21,120,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Batursari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(201,139,64,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bendan Duwur':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(24,222,38,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bendan Ngisor':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(158,128,218,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bendungan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(236,99,213,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Beringin':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(156,224,47,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bojongsalaman':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(240,184,31,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bongsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(101,240,212,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Brumbungan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(231,40,104,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bubakan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(113,237,107,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bugangan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(65,220,122,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bulu Lor':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(34,217,31,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bulusan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(54,18,214,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Butustalan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(73,215,73,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Cabean':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(72,210,189,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Campurejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(85,240,64,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Candi':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(224,78,49,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Cangkiran':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(227,111,190,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Cepoko':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(224,68,96,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Dadapsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(144,239,195,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Darupono':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(78,132,214,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gabahan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(17,128,240,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gajahmungkur':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(187,228,24,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gayamsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(178,27,208,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gebangsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(232,206,56,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gedawang':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(68,139,221,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gedungpane':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(238,193,46,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gemah':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(40,203,59,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Genuksari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(209,135,50,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gisikdrono':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(238,231,43,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gondorio':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(186,237,141,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Gunungpati':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(214,31,227,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jabungan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(84,124,233,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jagalan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(102,214,239,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jamus':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(70,28,223,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jangli':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(227,68,235,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jatibarang':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(121,201,106,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jatingaleh':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(55,235,19,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jatirejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(114,107,221,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jatisari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(134,225,233,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jerakah':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(211,15,185,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jetaksari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(238,167,139,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Jomblang':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(210,125,146,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kalibanteng Kidul':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(232,132,32,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kalibanteng Kulon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(226,54,126,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kalicari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(129,95,224,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kaligawe':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(215,35,62,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kalikayen':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(94,223,122,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kalipuncur':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(118,227,150,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kalisegoro':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(236,119,76,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kalisidi':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(65,192,214,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kaliwiru':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(205,193,57,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kandri':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(151,91,207,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karang Kidul':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(227,102,215,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karanganyar':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(211,106,137,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karangayu':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(226,54,54,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karangmalang':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(107,217,111,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karangrejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(212,68,150,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karangroto':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(213,71,204,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karangtempel':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(59,122,239,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Karangturi':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(207,37,127,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kauman':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(48,214,123,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kebonagung':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(211,47,156,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kebonbatur':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(154,212,123,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kedungmundu':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(120,238,74,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kedungsuren':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(221,95,123,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Keji':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(107,238,131,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kembangarum':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(66,94,207,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kemijen':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(107,200,172,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kliris':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(159,43,213,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kramas':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(60,108,231,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kranggan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(182,71,225,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Krapyak':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(112,204,170,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Krobokan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(164,214,113,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kudu':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(103,27,209,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Kuningan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(204,105,215,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lamper Kidul':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(205,99,231,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lamper Lor':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(169,207,125,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lamper Tengah':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(222,121,53,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Leban':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(116,197,221,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lembangsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(43,13,217,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lempongsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(229,73,172,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lerep':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(200,118,177,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mangkang Kulon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(184,114,238,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mangkang Wetan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(130,215,158,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mangunharjo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(49,200,182,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mangunsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(230,105,98,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Manyaran':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(166,204,63,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Meteseh':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(93,179,240,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mijen':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(223,83,97,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Miroto':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(104,219,234,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mlatibaru':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(179,124,227,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mlatiharjo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(141,211,237,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mluweh':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(33,67,236,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mororejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(234,64,237,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Mugassari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(21,93,208,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Muktiharjo Kidul':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(79,158,227,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Muktiharjo Lor':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(96,142,201,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Ngabean':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(90,25,201,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Ngadirgo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(170,206,86,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Ngaliyan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(232,50,25,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Ngemplaksimongan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(103,206,129,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Ngesrep':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(211,57,235,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Ngijo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(234,191,123,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Nolokerto':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(214,116,209,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Nongkosawit':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(129,219,225,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Padangsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(153,127,214,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pakintelan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(106,185,219,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Palebon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(74,74,210,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pandansari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(13,58,206,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pandean Lamper':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(214,136,27,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Panggung Kidul':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(113,227,223,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pasantren':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(93,225,225,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Patemon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(180,13,226,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pedalangan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(232,240,142,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pedurungan Kidul':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(38,217,21,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pedurungan Lor':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(109,237,181,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pedurungan Tengah':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(91,216,166,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pekunden':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(232,136,112,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Penggaron Kidul':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(24,17,212,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Penggaron Lor':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(212,41,52,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Peterongan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(67,234,25,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Petompon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(207,38,100,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pindrikan Kidul':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(238,133,175,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pindrikan Lor':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(178,237,137,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Plalangan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(228,45,29,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Plamongansari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(206,141,90,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pleburan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(70,211,91,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Plombokan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(178,133,225,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Podorejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(230,98,103,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Polaman':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(220,96,58,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pongangan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(175,129,231,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Pudakpayung':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(233,133,79,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Punggung Lor':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(240,240,56,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Purwodinatan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(240,80,176,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Purwosari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(87,212,121,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Purwoyoso':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(198,231,51,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Randugarut':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(178,211,69,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Randusari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(101,212,205,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Rejomulyo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(158,239,44,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Rejosari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(222,154,94,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Rowosari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(79,207,19,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sadeng':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(68,168,230,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Salamanmloyo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(222,169,44,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sambirejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(102,232,22,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sambiroto':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(78,97,240,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sampangan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(240,222,141,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sarirejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(22,224,126,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sawahbesar':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(167,212,76,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sayung':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(151,212,37,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sekaran':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(231,118,66,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sekayu':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(200,116,182,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sembungharjo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(124,240,180,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sendangguwo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(70,52,229,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sendangmulyo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(214,104,161,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Siwalan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(137,197,227,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sriwulan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(122,123,211,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Srondol Kulon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(238,119,46,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Srondol Wetan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(88,215,181,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sukorejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(96,212,202,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sumberejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(94,50,224,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sumurboto':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(17,237,197,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sumurrejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(105,231,202,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Susukan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(62,148,218,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tambakaji':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(234,238,126,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tambakharjo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(84,89,201,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tambakrejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(187,86,238,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tambangan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(239,97,161,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tandang':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(202,161,85,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tanjungmas':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(123,135,216,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tawangmas':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(19,220,103,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tawangsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(151,44,223,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tegalsari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(213,200,17,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tembalang':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(97,200,226,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Terboto Kulon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(168,63,203,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Terboyo Wetan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(128,199,237,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tinjomoyo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(214,111,188,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tlogomulyo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(198,206,79,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tlogosari Kulon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(234,44,196,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tlogosari Wetan':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(220,190,72,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Trimulyo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(208,47,22,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Trisobo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(206,69,66,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tugurejo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(136,92,202,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Wates':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(88,204,132,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Wonodri':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(15,31,212,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Wonoplumbon':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(216,97,214,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Wonopolo':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(232,26,81,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Wonosari':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(61,238,179,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Wonotingal':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(89,218,42,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Wringinjajar':
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(83,121,202,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+                opacity: 0.45,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.28,
+                fillColor: 'rgba(232,136,149,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_ADMINISTRASIDESA_AR_25K_2');
+        map.getPane('pane_ADMINISTRASIDESA_AR_25K_2').style.zIndex = 402;
+        map.getPane('pane_ADMINISTRASIDESA_AR_25K_2').style['mix-blend-mode'] = 'normal';
+        var layer_ADMINISTRASIDESA_AR_25K_2 = new L.geoJson(json_ADMINISTRASIDESA_AR_25K_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_ADMINISTRASIDESA_AR_25K_2',
+            layerName: 'layer_ADMINISTRASIDESA_AR_25K_2',
+            pane: 'pane_ADMINISTRASIDESA_AR_25K_2',
+            onEachFeature: pop_ADMINISTRASIDESA_AR_25K_2,
+            style: style_ADMINISTRASIDESA_AR_25K_2_0,
+        });
+        bounds_group.addLayer(layer_ADMINISTRASIDESA_AR_25K_2);
+        map.addLayer(layer_ADMINISTRASIDESA_AR_25K_2);
+        function pop_radiuspemantauan_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2"><strong>NAMOBJ</strong><br />' + (feature.properties['NAMOBJ'] !== null ? autolinker.link(String(feature.properties['NAMOBJ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">REMARK</th>\
+                        <td>' + (feature.properties['REMARK'] !== null ? autolinker.link(String(feature.properties['REMARK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">HubDist</th>\
+                        <td>' + (feature.properties['HubDist'] !== null ? autolinker.link(String(feature.properties['HubDist']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">path</th>\
+                        <td>' + (feature.properties['path'] !== null ? autolinker.link(String(feature.properties['path']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Suhu</th>\
+                        <td>' + (feature.properties['Suhu'] !== null ? autolinker.link(String(feature.properties['Suhu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Kelembaban</th>\
+                        <td>' + (feature.properties['Kelembaban'] !== null ? autolinker.link(String(feature.properties['Kelembaban']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">sensor_tam</th>\
+                        <td>' + (feature.properties['sensor_tam'] !== null ? autolinker.link(String(feature.properties['sensor_tam']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">xcoord</th>\
+                        <td>' + (feature.properties['xcoord'] !== null ? autolinker.link(String(feature.properties['xcoord']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ycoord</th>\
+                        <td>' + (feature.properties['ycoord'] !== null ? autolinker.link(String(feature.properties['ycoord']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Foto</th>\
+                        <td class="visible-with-data" id="Foto">' + (feature.properties['Foto'] !== null ? '<img src="images/' + String(feature.properties['Foto']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+            layer.on({
+                mouseover: function(e) {
+                    var target = e.target;
+                    target.setStyle({
+                        fillOpacity: 0.78,
+                        opacity: 1.0,
+                        weight: 2.5,
+                        color: '#0F172A'
+                    });
+                    if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
+                        target.bringToFront();
+                    }
+                },
+                mouseout: function(e) {
+                    layer_radiuspemantauan_3.resetStyle(e.target);
+                }
+            });
+        }
+
+        function style_radiuspemantauan_3_0(feature) {
+            if (feature.properties['Suhu'] >= 20.000000 && feature.properties['Suhu'] <= 27.500000 ) {
+                return {
+                pane: 'pane_radiuspemantauan_3',
+                opacity: 0.70,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.40,
+                fillColor: 'rgba(5,0,156,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Suhu'] >= 27.500000 && feature.properties['Suhu'] <= 28.500000 ) {
+                return {
+                pane: 'pane_radiuspemantauan_3',
+                opacity: 0.70,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.40,
+                fillColor: 'rgba(72,218,255,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Suhu'] >= 28.500000 && feature.properties['Suhu'] <= 31.500000 ) {
+                return {
+                pane: 'pane_radiuspemantauan_3',
+                opacity: 0.70,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.40,
+                fillColor: 'rgba(7,185,19,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Suhu'] >= 31.500000 && feature.properties['Suhu'] <= 32.500000 ) {
+                return {
+                pane: 'pane_radiuspemantauan_3',
+                opacity: 0.70,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.40,
+                fillColor: 'rgba(255,121,0,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Suhu'] >= 32.500000 && feature.properties['Suhu'] <= 35.500000 ) {
+                return {
+                pane: 'pane_radiuspemantauan_3',
+                opacity: 0.70,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 0.40,
+                fillColor: 'rgba(227,0,0,1.0)',
+                interactive: true,
+            }
+            }
+        }
+        map.createPane('pane_radiuspemantauan_3');
+        map.getPane('pane_radiuspemantauan_3').style.zIndex = 403;
+        map.getPane('pane_radiuspemantauan_3').style['mix-blend-mode'] = 'normal';
+        var layer_radiuspemantauan_3 = new L.geoJson(json_radiuspemantauan_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_radiuspemantauan_3',
+            layerName: 'layer_radiuspemantauan_3',
+            pane: 'pane_radiuspemantauan_3',
+            onEachFeature: pop_radiuspemantauan_3,
+            style: style_radiuspemantauan_3_0,
+        });
+        bounds_group.addLayer(layer_radiuspemantauan_3);
+        map.addLayer(layer_radiuspemantauan_3);
+        function pop_titikpemantauanutm_4(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['NAMOBJ'] !== null ? autolinker.link(String(feature.properties['NAMOBJ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['REMARK'] !== null ? autolinker.link(String(feature.properties['REMARK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['HubDist'] !== null ? autolinker.link(String(feature.properties['HubDist']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['path'] !== null ? autolinker.link(String(feature.properties['path']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Suhu'] !== null ? autolinker.link(String(feature.properties['Suhu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Kelembaban'] !== null ? autolinker.link(String(feature.properties['Kelembaban']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['sensor_tam'] !== null ? autolinker.link(String(feature.properties['sensor_tam']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['xcoord'] !== null ? autolinker.link(String(feature.properties['xcoord']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ycoord'] !== null ? autolinker.link(String(feature.properties['ycoord']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_titikpemantauanutm_4_0() {
+            return {
+                pane: 'pane_titikpemantauanutm_4',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(232,113,141,1.0)',
+                interactive: false,
+            }
+        }
+        map.createPane('pane_titikpemantauanutm_4');
+        map.getPane('pane_titikpemantauanutm_4').style.zIndex = 404;
+        map.getPane('pane_titikpemantauanutm_4').style['mix-blend-mode'] = 'normal';
+        var layer_titikpemantauanutm_4 = new L.geoJson(json_titikpemantauanutm_4, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_titikpemantauanutm_4',
+            layerName: 'layer_titikpemantauanutm_4',
+            pane: 'pane_titikpemantauanutm_4',
+            onEachFeature: pop_titikpemantauanutm_4,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_titikpemantauanutm_4_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_titikpemantauanutm_4);
+        map.addLayer(layer_titikpemantauanutm_4);
+        const url = {"Nominatim OSM": "https://nominatim.openstreetmap.org/search?format=geojson&addressdetails=1&",
+        "France BAN": "https://api-adresse.data.gouv.fr/search/?"}
+        var photonControl = L.control.photon({
+            url: url["Nominatim OSM"],
+            feedbackLabel: '',
+            position: 'topleft',
+            includePosition: true,
+            initial: true,
+            // resultsHandler: myHandler,
+        }).addTo(map);
+        photonControl._container.childNodes[0].style.borderRadius="10px"
+        // Create a variable to store the geoJSON data
+        var x = null;
+        // Create a variable to store the marker
+        var marker = null;
+        // Add an event listener to the Photon control to create a marker from the returned geoJSON data
+        var z = null;
+        photonControl.on('selected', function(e) {
+            console.log(photonControl.search.resultsContainer);
+            if (x != null) {
+                map.removeLayer(obj3.marker);
+                map.removeLayer(x);
+            }
+            obj2.gcd = e.choice;
+            x = L.geoJSON(obj2.gcd).addTo(map);
+            var label = typeof obj2.gcd.properties.label === 'undefined' ? obj2.gcd.properties.display_name : obj2.gcd.properties.label;
+            obj3.marker = L.marker(x.getLayers()[0].getLatLng()).bindPopup(label).addTo(map);
+            map.setView(x.getLayers()[0].getLatLng(), 17);
+            z = typeof e.choice.properties.label === 'undefined'? e.choice.properties.display_name : e.choice.properties.label;
+            console.log(e);
+            e.target.input.value = z;
+        });
+        var search = document.getElementsByClassName("leaflet-photon leaflet-control")[0];
+        search.classList.add("leaflet-control-search")
+        search.style.display = "flex";
+        search.style.backgroundColor="rgba(255,255,255,0.5)" 
+
+        // Create the new button element
+        var button = document.createElement("div");
+        button.id = "gcd-button-control";
+        button.className = "gcd-gl-btn fa fa-search search-button";
+
+        // Insert the button at the beginning of the search control
+        search.insertBefore(button, search.firstChild);
+        last = search.lastChild;
+        last.style.display = "none";
+        button.addEventListener("click", function (e) {
+            if (last.style.display === "none") {
+                last.style.display = "block";
+            } else {
+                last.style.display = "none";
+            }
+        });
+        var overlaysTree = [
+            {label: '<img src="legend/titikpemantauanutm_4.png" /> titik pemantauan utm', layer: layer_titikpemantauanutm_4},
+            {label: 'radius pemantauan<br /><table><tr><td style="text-align: center;"><img src="legend/radiuspemantauan_3_sangatsejuk0.png" /></td><td>sangat sejuk</td></tr><tr><td style="text-align: center;"><img src="legend/radiuspemantauan_3_sejuk1.png" /></td><td>sejuk</td></tr><tr><td style="text-align: center;"><img src="legend/radiuspemantauan_3_normal2.png" /></td><td>normal</td></tr><tr><td style="text-align: center;"><img src="legend/radiuspemantauan_3_hangat3.png" /></td><td>hangat</td></tr><tr><td style="text-align: center;"><img src="legend/radiuspemantauan_3_panas4.png" /></td><td>panas</td></tr></table>', layer: layer_radiuspemantauan_3},
+            {label: 'ADMINISTRASIDESA_AR_25K<br /><table><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bambankerep0.png" /></td><td>Bambankerep</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bandarharjo1.png" /></td><td>Bandarharjo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bandarjo2.png" /></td><td>Bandarjo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bandungrejo3.png" /></td><td>Bandungrejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_BangetayuKulon4.png" /></td><td>Bangetayu Kulon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_BangetayuWetan5.png" /></td><td>Bangetayu Wetan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bangunharjo6.png" /></td><td>Bangunharjo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Banjardowo7.png" /></td><td>Banjardowo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Banjarejo8.png" /></td><td>Banjarejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Banyumanik9.png" /></td><td>Banyumanik</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Banyumeneng10.png" /></td><td>Banyumeneng</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Barusari11.png" /></td><td>Barusari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Batursari12.png" /></td><td>Batursari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_BendanDuwur13.png" /></td><td>Bendan Duwur</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_BendanNgisor14.png" /></td><td>Bendan Ngisor</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bendungan15.png" /></td><td>Bendungan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Beringin16.png" /></td><td>Beringin</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bojongsalaman17.png" /></td><td>Bojongsalaman</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bongsari18.png" /></td><td>Bongsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Brumbungan19.png" /></td><td>Brumbungan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bubakan20.png" /></td><td>Bubakan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bugangan21.png" /></td><td>Bugangan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_BuluLor22.png" /></td><td>Bulu Lor</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Bulusan23.png" /></td><td>Bulusan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Butustalan24.png" /></td><td>Butustalan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Cabean25.png" /></td><td>Cabean</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Campurejo26.png" /></td><td>Campurejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Candi27.png" /></td><td>Candi</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Cangkiran28.png" /></td><td>Cangkiran</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Cepoko29.png" /></td><td>Cepoko</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Dadapsari30.png" /></td><td>Dadapsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Darupono31.png" /></td><td>Darupono</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gabahan32.png" /></td><td>Gabahan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gajahmungkur33.png" /></td><td>Gajahmungkur</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gayamsari34.png" /></td><td>Gayamsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gebangsari35.png" /></td><td>Gebangsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gedawang36.png" /></td><td>Gedawang</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gedungpane37.png" /></td><td>Gedungpane</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gemah38.png" /></td><td>Gemah</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Genuksari39.png" /></td><td>Genuksari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gisikdrono40.png" /></td><td>Gisikdrono</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gondorio41.png" /></td><td>Gondorio</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Gunungpati42.png" /></td><td>Gunungpati</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jabungan43.png" /></td><td>Jabungan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jagalan44.png" /></td><td>Jagalan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jamus45.png" /></td><td>Jamus</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jangli46.png" /></td><td>Jangli</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jatibarang47.png" /></td><td>Jatibarang</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jatingaleh48.png" /></td><td>Jatingaleh</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jatirejo49.png" /></td><td>Jatirejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jatisari50.png" /></td><td>Jatisari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jerakah51.png" /></td><td>Jerakah</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jetaksari52.png" /></td><td>Jetaksari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Jomblang53.png" /></td><td>Jomblang</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_KalibantengKidul54.png" /></td><td>Kalibanteng Kidul</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_KalibantengKulon55.png" /></td><td>Kalibanteng Kulon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kalicari56.png" /></td><td>Kalicari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kaligawe57.png" /></td><td>Kaligawe</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kalikayen58.png" /></td><td>Kalikayen</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kalipuncur59.png" /></td><td>Kalipuncur</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kalisegoro60.png" /></td><td>Kalisegoro</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kalisidi61.png" /></td><td>Kalisidi</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kaliwiru62.png" /></td><td>Kaliwiru</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kandri63.png" /></td><td>Kandri</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_KarangKidul64.png" /></td><td>Karang Kidul</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Karanganyar65.png" /></td><td>Karanganyar</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Karangayu66.png" /></td><td>Karangayu</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Karangmalang67.png" /></td><td>Karangmalang</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Karangrejo68.png" /></td><td>Karangrejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Karangroto69.png" /></td><td>Karangroto</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Karangtempel70.png" /></td><td>Karangtempel</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Karangturi71.png" /></td><td>Karangturi</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kauman72.png" /></td><td>Kauman</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kebonagung73.png" /></td><td>Kebonagung</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kebonbatur74.png" /></td><td>Kebonbatur</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kedungmundu75.png" /></td><td>Kedungmundu</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kedungsuren76.png" /></td><td>Kedungsuren</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Keji77.png" /></td><td>Keji</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kembangarum78.png" /></td><td>Kembangarum</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kemijen79.png" /></td><td>Kemijen</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kliris80.png" /></td><td>Kliris</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kramas81.png" /></td><td>Kramas</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kranggan82.png" /></td><td>Kranggan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Krapyak83.png" /></td><td>Krapyak</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Krobokan84.png" /></td><td>Krobokan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kudu85.png" /></td><td>Kudu</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Kuningan86.png" /></td><td>Kuningan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_LamperKidul87.png" /></td><td>Lamper Kidul</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_LamperLor88.png" /></td><td>Lamper Lor</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_LamperTengah89.png" /></td><td>Lamper Tengah</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Leban90.png" /></td><td>Leban</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Lembangsari91.png" /></td><td>Lembangsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Lempongsari92.png" /></td><td>Lempongsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Lerep93.png" /></td><td>Lerep</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_MangkangKulon94.png" /></td><td>Mangkang Kulon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_MangkangWetan95.png" /></td><td>Mangkang Wetan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Mangunharjo96.png" /></td><td>Mangunharjo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Mangunsari97.png" /></td><td>Mangunsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Manyaran98.png" /></td><td>Manyaran</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Meteseh99.png" /></td><td>Meteseh</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Mijen100.png" /></td><td>Mijen</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Miroto101.png" /></td><td>Miroto</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Mlatibaru102.png" /></td><td>Mlatibaru</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Mlatiharjo103.png" /></td><td>Mlatiharjo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Mluweh104.png" /></td><td>Mluweh</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Mororejo105.png" /></td><td>Mororejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Mugassari106.png" /></td><td>Mugassari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_MuktiharjoKidul107.png" /></td><td>Muktiharjo Kidul</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_MuktiharjoLor108.png" /></td><td>Muktiharjo Lor</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Ngabean109.png" /></td><td>Ngabean</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Ngadirgo110.png" /></td><td>Ngadirgo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Ngaliyan111.png" /></td><td>Ngaliyan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Ngemplaksimongan112.png" /></td><td>Ngemplaksimongan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Ngesrep113.png" /></td><td>Ngesrep</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Ngijo114.png" /></td><td>Ngijo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Nolokerto115.png" /></td><td>Nolokerto</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Nongkosawit116.png" /></td><td>Nongkosawit</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Padangsari117.png" /></td><td>Padangsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Pakintelan118.png" /></td><td>Pakintelan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Palebon119.png" /></td><td>Palebon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Pandansari120.png" /></td><td>Pandansari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PandeanLamper121.png" /></td><td>Pandean Lamper</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PanggungKidul122.png" /></td><td>Panggung Kidul</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Pasantren123.png" /></td><td>Pasantren</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Patemon124.png" /></td><td>Patemon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Pedalangan125.png" /></td><td>Pedalangan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PedurunganKidul126.png" /></td><td>Pedurungan Kidul</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PedurunganLor127.png" /></td><td>Pedurungan Lor</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PedurunganTengah128.png" /></td><td>Pedurungan Tengah</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Pekunden129.png" /></td><td>Pekunden</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PenggaronKidul130.png" /></td><td>Penggaron Kidul</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PenggaronLor131.png" /></td><td>Penggaron Lor</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Peterongan132.png" /></td><td>Peterongan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Petompon133.png" /></td><td>Petompon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PindrikanKidul134.png" /></td><td>Pindrikan Kidul</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PindrikanLor135.png" /></td><td>Pindrikan Lor</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Plalangan136.png" /></td><td>Plalangan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Plamongansari137.png" /></td><td>Plamongansari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Pleburan138.png" /></td><td>Pleburan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Plombokan139.png" /></td><td>Plombokan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Podorejo140.png" /></td><td>Podorejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Polaman141.png" /></td><td>Polaman</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Pongangan142.png" /></td><td>Pongangan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Pudakpayung143.png" /></td><td>Pudakpayung</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_PunggungLor144.png" /></td><td>Punggung Lor</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Purwodinatan145.png" /></td><td>Purwodinatan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Purwosari146.png" /></td><td>Purwosari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Purwoyoso147.png" /></td><td>Purwoyoso</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Randugarut148.png" /></td><td>Randugarut</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Randusari149.png" /></td><td>Randusari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Rejomulyo150.png" /></td><td>Rejomulyo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Rejosari151.png" /></td><td>Rejosari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Rowosari152.png" /></td><td>Rowosari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sadeng153.png" /></td><td>Sadeng</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Salamanmloyo154.png" /></td><td>Salamanmloyo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sambirejo155.png" /></td><td>Sambirejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sambiroto156.png" /></td><td>Sambiroto</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sampangan157.png" /></td><td>Sampangan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sarirejo158.png" /></td><td>Sarirejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sawahbesar159.png" /></td><td>Sawahbesar</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sayung160.png" /></td><td>Sayung</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sekaran161.png" /></td><td>Sekaran</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sekayu162.png" /></td><td>Sekayu</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sembungharjo163.png" /></td><td>Sembungharjo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sendangguwo164.png" /></td><td>Sendangguwo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sendangmulyo165.png" /></td><td>Sendangmulyo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Siwalan166.png" /></td><td>Siwalan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sriwulan167.png" /></td><td>Sriwulan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_SrondolKulon168.png" /></td><td>Srondol Kulon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_SrondolWetan169.png" /></td><td>Srondol Wetan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sukorejo170.png" /></td><td>Sukorejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sumberejo171.png" /></td><td>Sumberejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sumurboto172.png" /></td><td>Sumurboto</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Sumurrejo173.png" /></td><td>Sumurrejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Susukan174.png" /></td><td>Susukan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tambakaji175.png" /></td><td>Tambakaji</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tambakharjo176.png" /></td><td>Tambakharjo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tambakrejo177.png" /></td><td>Tambakrejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tambangan178.png" /></td><td>Tambangan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tandang179.png" /></td><td>Tandang</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tanjungmas180.png" /></td><td>Tanjungmas</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tawangmas181.png" /></td><td>Tawangmas</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tawangsari182.png" /></td><td>Tawangsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tegalsari183.png" /></td><td>Tegalsari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tembalang184.png" /></td><td>Tembalang</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_TerbotoKulon185.png" /></td><td>Terboto Kulon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_TerboyoWetan186.png" /></td><td>Terboyo Wetan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tinjomoyo187.png" /></td><td>Tinjomoyo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tlogomulyo188.png" /></td><td>Tlogomulyo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_TlogosariKulon189.png" /></td><td>Tlogosari Kulon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_TlogosariWetan190.png" /></td><td>Tlogosari Wetan</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Trimulyo191.png" /></td><td>Trimulyo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Trisobo192.png" /></td><td>Trisobo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Tugurejo193.png" /></td><td>Tugurejo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Wates194.png" /></td><td>Wates</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Wonodri195.png" /></td><td>Wonodri</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Wonoplumbon196.png" /></td><td>Wonoplumbon</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Wonopolo197.png" /></td><td>Wonopolo</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Wonosari198.png" /></td><td>Wonosari</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Wonotingal199.png" /></td><td>Wonotingal</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_Wringinjajar200.png" /></td><td>Wringinjajar</td></tr><tr><td style="text-align: center;"><img src="legend/ADMINISTRASIDESA_AR_25K_2_201.png" /></td><td></td></tr></table>', layer: layer_ADMINISTRASIDESA_AR_25K_2},
+            {label: '<img src="legend/Jalan_utm_1.png" /> Jalan_utm', layer: layer_Jalan_utm_1},
+            {label: "Google Satellite", layer: layer_GoogleSatellite_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        var i = 0;
+        layer_radiuspemantauan_3.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['Suhu'] !== null?String('<div style="color: #ffffff; font-size: 10pt; font-family: \'Open Sans\', sans-serif;">' + layer.feature.properties['Suhu']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_radiuspemantauan_3'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        map.addControl(new L.Control.Search({
+            layer: layer_titikpemantauanutm_4,
+            initial: false,
+            hideMarkerOnCollapse: true,
+            propertyName: 'NAMOBJ'}));
+        if (typeof url === 'undefined') {
+            document.getElementsByClassName('search-button')[0].className += ' fa fa-binoculars';
+        } else {
+            document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
+        }
+        var labelResetTimer = null;
+        function scheduleResetLabels() {
+            if (labelResetTimer) clearTimeout(labelResetTimer);
+            labelResetTimer = setTimeout(function() {
+                resetLabels([layer_ADMINISTRASIDESA_AR_25K_2, layer_radiuspemantauan_3]);
+            }, 120);
+        }
+        resetLabels([layer_ADMINISTRASIDESA_AR_25K_2,layer_radiuspemantauan_3]);
+        map.on("zoomend", function(){
+            scheduleResetLabels();
+        });
+        map.on("layeradd", function(){
+            scheduleResetLabels();
+        });
+        map.on("layerremove", function(){
+            scheduleResetLabels();
+        });
+        </script>
+        <script src="./custom_code/custom.js"></script>
+
+    <!-- Script Interaksi Sidebar, Panel Statistik & 4 Channel ThingSpeak -->
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/fontawesome-all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Tim Pengembang | Monitoring Iklim Mikro Kota Semarang</title>
+  </head>
+  <body>
+    <header class="top-nav">
+      <a href="index.html" class="nav-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path>
+            <circle cx="12" cy="9" r="2.5"></circle>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">WebGIS Semarang</span>
+          <span class="brand-sub">Monitoring Iklim Mikro &amp; Lingkungan</span>
+        </span>
+      </a>
+
+      <nav aria-label="Navigasi Utama">
+        <ul class="nav-links" id="nav-links">
+          <li>
+            <a href="index.html"><i class="fas fa-home" aria-hidden="true"></i> Beranda</a>
+          </li>
+          <li>
+            <a href="maps.html"><i class="fas fa-map-pin" aria-hidden="true"></i> Peta Interaktif</a>
+          </li>
+          <li>
+            <a href="about.html" class="active"><i class="fas fa-user" aria-hidden="true"></i> Tim</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="page-shell">
+      <main>
+        <section class="about-hero">
+          <div class="section-container">
+            <div class="section-eyebrow">
+              <i class="fas fa-user" aria-hidden="true"></i> Profil Proyek
+            </div>
+            <!-- =====================================================================
+                 [BAGIAN 1: JUDUL & DESKRIPSI SINGKAT PROYEK / KELOMPOK]
+                 Silakan ubah judul, nama kelompok, mata kuliah, atau nama kampus di bawah.
+                 ===================================================================== -->
+            <h1>About Us</h1>
+            <p class="about-subtitle">
+              <!-- GANTI TEKS DI BAWAH DENGAN NAMA KELOMPOK / MATA KULIAH / PRODI ANDA -->
+              Tim Pengembang WebGIS Monitoring Iklim Mikro &amp; Lingkungan Kota Semarang — Praktikum Sistem Informasi Geografis.
+            </p>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-container">
+            <!-- =====================================================================
+                 [BAGIAN 2: DAFTAR ANGGOTA KELOMPOK]
+                 Panduan Pengisian Setiap Anggota (<li> ... </li>):
+                 1. FOTO   : Simpan foto anggota di folder "images/" (misal: images/anggota1.jpg),
+                             lalu ganti atribut src="..." di tag <img>.
+                 2. NAMA   : Ganti teks di dalam tag <h3>...</h3> dengan Nama Lengkap anggota.
+                 3. NIM    : Ganti teks di dalam <p class="member-nim">...</p> dengan NIM/NPM.
+                 4. TUGAS  : Ganti teks di dalam <p class="member-role">...</p> dengan peran/tugas.
+                 5. TAMBAH/HAPUS ANGGOTA: Salin (copy-paste) atau hapus 1 blok <li>...</li>
+                             sesuai jumlah anggota kelompok Anda.
+                 ===================================================================== -->
+            <ul class="profile-grid">
+              <!-- ==================== ANGGOTA 1 ==================== -->
+              <li class="profile-card">
+                <!-- [ISI FOTO ANGGOTA 1]: Ganti src dengan path foto, contoh: src="images/anggota1.jpg" -->
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' fill='%23F0FDFA'/><circle cx='60' cy='46' r='18' fill='%230F766E'/><path d='M26 102c4-20 18-30 34-30s30 10 34 30' fill='%230F766E'/></svg>"
+                  alt="Foto Anggota 1"
+                />
+                <!-- [ISI NAMA LENGKAP ANGGOTA 1] -->
+                <h3>[Nama Anggota 1]</h3>
+                <!-- [ISI NIM / NPM ANGGOTA 1] -->
+                <p class="member-nim">NIM: [000000000]</p>
+                <!-- [ISI PERAN / TUGAS ANGGOTA 1] -->
+                <p class="member-role">Tugas: [Contoh: Analisis Spasial QGIS &amp; Penyusunan Laporan]</p>
+              </li>
+
+              <!-- ==================== ANGGOTA 2 ==================== -->
+              <li class="profile-card">
+                <!-- [ISI FOTO ANGGOTA 2]: Ganti src dengan path foto, contoh: src="images/anggota2.jpg" -->
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' fill='%23F0FDFA'/><circle cx='60' cy='46' r='18' fill='%230F766E'/><path d='M26 102c4-20 18-30 34-30s30 10 34 30' fill='%230F766E'/></svg>"
+                  alt="Foto Anggota 2"
+                />
+                <!-- [ISI NAMA LENGKAP ANGGOTA 2] -->
+                <h3>[Nama Anggota 2]</h3>
+                <!-- [ISI NIM / NPM ANGGOTA 2] -->
+                <p class="member-nim">NIM: [000000000]</p>
+                <!-- [ISI PERAN / TUGAS ANGGOTA 2] -->
+                <p class="member-role">Tugas: [Contoh: Perancangan Simulasi IoT Wokwi &amp; ThingSpeak]</p>
+              </li>
+
+              <!-- ==================== ANGGOTA 3 ==================== -->
+              <li class="profile-card">
+                <!-- [ISI FOTO ANGGOTA 3]: Ganti src dengan path foto, contoh: src="images/anggota3.jpg" -->
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' fill='%23F0FDFA'/><circle cx='60' cy='46' r='18' fill='%230F766E'/><path d='M26 102c4-20 18-30 34-30s30 10 34 30' fill='%230F766E'/></svg>"
+                  alt="Foto Anggota 3"
+                />
+                <!-- [ISI NAMA LENGKAP ANGGOTA 3] -->
+                <h3>[Nama Anggota 3]</h3>
+                <!-- [ISI NIM / NPM ANGGOTA 3] -->
+                <p class="member-nim">NIM: [000000000]</p>
+                <!-- [ISI PERAN / TUGAS ANGGOTA 3] -->
+                <p class="member-role">Tugas: [Contoh: Pengembangan WebGIS HTML/CSS/JS &amp; Deployment]</p>
+              </li>
+
+              <!-- ==================== ANGGOTA 4 ==================== -->
+              <li class="profile-card">
+                <!-- [ISI FOTO ANGGOTA 4]: Ganti src dengan path foto, contoh: src="images/anggota4.jpg" -->
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' fill='%23F0FDFA'/><circle cx='60' cy='46' r='18' fill='%230F766E'/><path d='M26 102c4-20 18-30 34-30s30 10 34 30' fill='%230F766E'/></svg>"
+                  alt="Foto Anggota 4"
+                />
+                <!-- [ISI NAMA LENGKAP ANGGOTA 4] -->
+                <h3>[Nama Anggota 4]</h3>
+                <!-- [ISI NIM / NPM ANGGOTA 4] -->
+                <p class="member-nim">NIM: [000000000]</p>
+                <!-- [ISI PERAN / TUGAS ANGGOTA 4] -->
+                <p class="member-role">Tugas: [Contoh: Pengumpulan Data Lapangan &amp; Presentasi PPT]</p>
+              </li>
+
+              <!-- [OPSIONAL] Jika ada Anggota 5, salin blok <li> di atas lalu tempel di sini -->
+            </ul>
+
+            <!-- =====================================================================
+                 [BAGIAN 3: INFORMASI TAMBAHAN / DOSEN PENGAMPU]
+                 Hapus atau sesuaikan blok di bawah sesuai kebutuhan laporan praktikum.
+                 ===================================================================== -->
+            <div class="about-info-grid">
+              <div class="about-info-card">
+                <span class="label">Mata Kuliah</span>
+                <p><!-- [ISI NAMA MATA KULIAH] --> Praktikum Sistem Informasi Geografis</p>
+              </div>
+              <div class="about-info-card">
+                <span class="label">Dosen Pengampu</span>
+                <p><!-- [ISI NAMA DOSEN] --> [Nama Dosen Pengampu]</p>
+              </div>
+              <div class="about-info-card">
+                <span class="label">Instansi / Universitas</span>
+                <p><!-- [ISI NAMA UNIVERSITAS & PRODI] --> [Nama Program Studi &amp; Universitas]</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="section-container footer-inner">
+          <span><strong>WebGIS Semarang</strong> &copy; 2026 Monitoring Iklim Mikro &amp; Lingkungan</span>
+          <span>Proyek Praktikum Sistem Informasi Geografis (WebGIS &amp; IoT)</span>
+        </div>
+      </footer>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

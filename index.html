@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/fontawesome-all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Beranda | Monitoring Iklim Mikro Kota Semarang</title>
+  </head>
+  <body>
+    <header class="top-nav">
+      <a href="index.html" class="nav-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path>
+            <circle cx="12" cy="9" r="2.5"></circle>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">WebGIS Semarang</span>
+          <span class="brand-sub">Monitoring Iklim Mikro &amp; Lingkungan</span>
+        </span>
+      </a>
+
+      <nav aria-label="Navigasi Utama">
+        <ul class="nav-links" id="nav-links">
+          <li>
+            <a href="index.html" class="active"><i class="fas fa-home" aria-hidden="true"></i> Beranda</a>
+          </li>
+          <li>
+            <a href="maps.html"><i class="fas fa-map-pin" aria-hidden="true"></i> Peta Interaktif</a>
+          </li>
+          <li>
+            <a href="about.html"><i class="fas fa-user" aria-hidden="true"></i> Tim</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="nav-status-pill" title="Status koneksi ThingSpeak">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="nav-last-update">Memuat...</span>
+        </div>
+        <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="page-shell">
+      <main>
+        <!-- Hero Section -->
+        <section class="hero-section">
+          <div class="section-container">
+            <div class="hero-grid">
+              <div>
+                <div class="hero-badge">
+                  <i class="fas fa-broadcast-tower" aria-hidden="true"></i>
+                  WebGIS &amp; IoT Environmental Intelligence
+                </div>
+                <h1 class="hero-title">Monitoring Iklim Mikro Kota Semarang</h1>
+                <p class="hero-subtitle">
+                  Platform geospasial dan telemetri lingkungan real-time yang memantau suhu udara, kelembaban relatif, dan parameter pendukung pada 9 titik stasiun dari kawasan pesisir utara hingga perbukitan Semarang Atas.
+                </p>
+                <div class="hero-cta-row">
+                  <a href="maps.html" class="btn btn-primary">
+                    <i class="fas fa-chart-line" aria-hidden="true"></i> Buka Peta &amp; Data Live
+                  </a>
+                  <a href="#stasiun" class="btn btn-secondary">
+                    <i class="fas fa-map-pin" aria-hidden="true"></i> Lihat 9 Titik Stasiun
+                  </a>
+                </div>
+                <div class="hero-stats">
+                  <div class="hero-stat-item">
+                    <span class="hero-stat-value">9</span>
+                    <span class="hero-stat-label">Titik Pemantauan Aktif</span>
+                  </div>
+                  <div class="hero-stat-item">
+                    <span class="hero-stat-value">4</span>
+                    <span class="hero-stat-label">Channel IoT ThingSpeak</span>
+                  </div>
+                  <div class="hero-stat-item">
+                    <span class="hero-stat-value">20 dtk</span>
+                    <span class="hero-stat-label">Interval Auto-Refresh</span>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="hero-panel" aria-label="Ringkasan Zona Pemantauan">
+                <div class="hero-panel-header">
+                  <span>Cakupan Zona Pemantauan</span>
+                  <span class="mono">Ch1–Ch4</span>
+                </div>
+                <div class="hero-panel-body">
+                  <img
+                    src="images/03_Foto_1.jpeg"
+                    alt="Pratinjau Stasiun Pemantauan Kota Semarang"
+                    class="hero-preview-img"
+                  />
+                  <div class="zone-summary-list">
+                    <div class="zone-summary-row">
+                      <span class="zone-summary-name">
+                        <span class="zone-dot ch1" aria-hidden="true"></span>
+                        Pesisir (Tanjung Emas, Marina)
+                      </span>
+                      <span class="zone-summary-meta">Ch1 · T1–T2</span>
+                    </div>
+                    <div class="zone-summary-row">
+                      <span class="zone-summary-name">
+                        <span class="zone-dot ch2" aria-hidden="true"></span>
+                        Heritage &amp; Industri
+                      </span>
+                      <span class="zone-summary-meta">Ch2 · T3–T4</span>
+                    </div>
+                    <div class="zone-summary-row">
+                      <span class="zone-summary-name">
+                        <span class="zone-dot ch3" aria-hidden="true"></span>
+                        Pusat Kota Semarang
+                      </span>
+                      <span class="zone-summary-meta">Ch3 · T5–T6</span>
+                    </div>
+                    <div class="zone-summary-row">
+                      <span class="zone-summary-name">
+                        <span class="zone-dot ch4" aria-hidden="true"></span>
+                        Semarang Atas
+                      </span>
+                      <span class="zone-summary-meta">Ch4 · T7–T9</span>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section Arsitektur Perangkat & Sensor (6 Kartu) -->
+        <section class="section-block" id="sensor">
+          <div class="section-container">
+            <div class="section-header">
+              <div class="section-eyebrow">
+                <i class="fas fa-microchip" aria-hidden="true"></i> Arsitektur Perangkat Keras
+              </div>
+              <h2>6 Modul &amp; Sensor Pemantauan</h2>
+              <p>
+                Kombinasi mikrokontroler dan sensor lingkungan yang disimulasikan melalui Wokwi serta terintegrasi ke 4 channel ThingSpeak untuk akuisisi data spasial Kota Semarang.
+              </p>
+            </div>
+
+            <div class="sensor-grid">
+              <article class="sensor-card">
+                <img
+                  src="https://tokoteknologi.co.id/resources/image/18/c1/f.jpg"
+                  alt="Sensor DHT22"
+                  class="sensor-thumb"
+                  loading="lazy"
+                />
+                <div class="sensor-card-top">
+                  <span class="sensor-icon-badge" aria-hidden="true">
+                    <i class="fas fa-thermometer-half"></i>
+                  </span>
+                  <span class="sensor-role-tag">Suhu &amp; RH</span>
+                </div>
+                <div>
+                  <h3>DHT22</h3>
+                  <p>Sensor digital untuk memantau suhu udara (°C) dan kelembaban relatif (%) secara akurat di seluruh 9 titik pemantauan.</p>
+                </div>
+              </article>
+
+              <article class="sensor-card">
+                <img
+                  src="https://tokoteknologi.co.id/resources/image/18/bf/6.jpg"
+                  alt="Modul GPS NEO-6M"
+                  class="sensor-thumb"
+                  loading="lazy"
+                />
+                <div class="sensor-card-top">
+                  <span class="sensor-icon-badge" aria-hidden="true">
+                    <i class="fas fa-map-pin"></i>
+                  </span>
+                  <span class="sensor-role-tag">Geolokasi</span>
+                </div>
+                <div>
+                  <h3>GPS NEO-6M</h3>
+                  <p>Modul navigasi satelit untuk pelacakan koordinat lintang dan bujur stasiun pemantauan di wilayah Kota Semarang.</p>
+                </div>
+              </article>
+
+              <article class="sensor-card">
+                <img
+                  src="https://raharja.ac.id/wp-content/uploads/2021/11/ESP32-Module.png"
+                  alt="Mikrokontroler ESP32"
+                  class="sensor-thumb"
+                  loading="lazy"
+                />
+                <div class="sensor-card-top">
+                  <span class="sensor-icon-badge" aria-hidden="true">
+                    <i class="fas fa-microchip"></i>
+                  </span>
+                  <span class="sensor-role-tag">Kontroler</span>
+                </div>
+                <div>
+                  <h3>ESP32</h3>
+                  <p>Mikrokontroler Wi-Fi utama yang membaca seluruh sensor dan mengirimkan telemetri ke 4 channel ThingSpeak.</p>
+                </div>
+              </article>
+
+              <article class="sensor-card">
+                <img
+                  src="images/sensor_hcsr04.webp"
+                  alt="Sensor Ultrasonik HC-SR04"
+                  class="sensor-thumb"
+                  loading="lazy"
+                />
+                <div class="sensor-card-top">
+                  <span class="sensor-icon-badge" aria-hidden="true">
+                    <i class="fas fa-water"></i>
+                  </span>
+                  <span class="sensor-role-tag">Level Air</span>
+                </div>
+                <div>
+                  <h3>HC-SR04 (Ultrasonik)</h3>
+                  <p>Sensor jarak ultrasonik untuk memantau ketinggian muka air dan potensi rob di Titik 1 (Tanjung Emas).</p>
+                </div>
+              </article>
+
+              <article class="sensor-card">
+                <img
+                  src="https://th.bing.com/th/id/OIP.278o1OAXVUFIlZ-UhLXNewHaHa?w=187&h=187&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3"
+                  alt="Photoresistor LDR"
+                  class="sensor-thumb"
+                  loading="lazy"
+                />
+                <div class="sensor-card-top">
+                  <span class="sensor-icon-badge" aria-hidden="true">
+                    <i class="fas fa-sun"></i>
+                  </span>
+                  <span class="sensor-role-tag">Cahaya</span>
+                </div>
+                <div>
+                  <h3>Photoresistor (LDR)</h3>
+                  <p>Sensor cahaya analog untuk mengukur intensitas cahaya (lux) pada Titik 6 (Lawang Sewu).</p>
+                </div>
+              </article>
+
+              <article class="sensor-card">
+                <img
+                  src="https://th.bing.com/th/id/OIP.ic14B9PGkBxq0xJ0efobAwHaFj?w=238&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3"
+                  alt="Potensiometer Simulator Analog"
+                  class="sensor-thumb"
+                  loading="lazy"
+                />
+                <div class="sensor-card-top">
+                  <span class="sensor-icon-badge" aria-hidden="true">
+                    <i class="fas fa-sliders-h"></i>
+                  </span>
+                  <span class="sensor-role-tag">Simulator</span>
+                </div>
+                <div>
+                  <h3>Potensiometer (Analog)</h3>
+                  <p>Input analog Wokwi untuk simulasi Angin &amp; UV, Kualitas Udara (MQ-135), Gas/CO, Bising, Tekanan (BMP280), dan Tanah.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9 Titik Pemantauan Live -->
+        <section class="section-block alt" id="stasiun">
+          <div class="section-container">
+            <div class="monitoring-toolbar">
+              <div class="section-header" style="margin-bottom: 0;">
+                <div class="section-eyebrow">
+                  <i class="fas fa-broadcast-tower" aria-hidden="true"></i> Telemetri Langsung
+                </div>
+                <h2>9 Titik Pemantauan Kota Semarang</h2>
+                <p>Data suhu dan kelembaban diperbarui otomatis setiap 20 detik dari 4 channel ThingSpeak.</p>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span class="drawer-status-text">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span id="last-update">Memuat data ThingSpeak...</span>
+                </span>
+                <button id="refresh-data-btn" class="btn btn-secondary btn-sm" type="button">
+                  <i class="fas fa-sync-alt" aria-hidden="true"></i> Refresh
+                </button>
+              </div>
+            </div>
+
+            <div class="config-warning-banner" id="config-warning" style="margin-bottom: 20px;">
+              Konfigurasi ThingSpeak belum tersedia. Salin <code>.env.example</code> menjadi <code>.env</code>, isi Channel ID serta Read API Key Anda, lalu jalankan <code>node generate-config.js</code>.
+            </div>
+
+            <div class="monitoring-grid">
+              <!-- Titik 1 -->
+              <article class="station-card">
+                <div class="station-thumb-wrap">
+                  <img src="images/03_Foto_1.jpeg" alt="Titik 1 - Tanjung Emas" loading="lazy" />
+                  <span class="station-zone-chip">Pesisir · Ch1</span>
+                  <span class="station-id-chip">T1</span>
+                </div>
+                <div class="station-body">
+                  <div>
+                    <h3 class="station-title">Tanjung Emas</h3>
+                    <p class="station-extra-label">Sensor tambahan: Ketinggian Air (Rob)</p>
+                  </div>
+                  <div class="station-metrics">
+                    <div class="metric-box temp">
+                      <span class="metric-label"><i class="fas fa-thermometer-half" aria-hidden="true"></i> Suhu</span>
+                      <span class="metric-val" id="home-suhu-1">--</span>
+                    </div>
+                    <div class="metric-box hum">
+                      <span class="metric-label"><i class="fas fa-tint" aria-hidden="true"></i> Kelembaban</span>
+                      <span class="metric-val" id="home-hum-1">--</span>
+                    </div>
+                  </div>
+                  <div class="station-footer">
+                    <div class="coord-group">
+                      <span>Lat: <span class="coord-val" id="lat1">-6.95346</span></span>
+                      <span>Lon: <span class="coord-val" id="long1">110.42754</span></span>
+                    </div>
+                    <a class="map-link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=-6.95346,110.42754" id="go-to-maps1" title="Buka di Google Maps" aria-label="Buka Titik 1 di Google Maps">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Titik 2 -->
+              <article class="station-card">
+                <div class="station-thumb-wrap">
+                  <img src="images/03_Foto_2.jpeg" alt="Titik 2 - Pantai Marina" loading="lazy" />
+                  <span class="station-zone-chip">Pesisir · Ch1</span>
+                  <span class="station-id-chip">T2</span>
+                </div>
+                <div class="station-body">
+                  <div>
+                    <h3 class="station-title">Pantai Marina</h3>
+                    <p class="station-extra-label">Sensor tambahan: Kecepatan Angin &amp; UV</p>
+                  </div>
+                  <div class="station-metrics">
+                    <div class="metric-box temp">
+                      <span class="metric-label"><i class="fas fa-thermometer-half" aria-hidden="true"></i> Suhu</span>
+                      <span class="metric-val" id="home-suhu-2">--</span>
+                    </div>
+                    <div class="metric-box hum">
+                      <span class="metric-label"><i class="fas fa-tint" aria-hidden="true"></i> Kelembaban</span>
+                      <span class="metric-val" id="home-hum-2">--</span>
+                    </div>
+                  </div>
+                  <div class="station-footer">
+                    <div class="coord-group">
+                      <span>Lat: <span class="coord-val" id="lat2">-6.95468</span></span>
+                      <span>Lon: <span class="coord-val" id="long2">110.39308</span></span>
+                    </div>
+                    <a class="map-link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=-6.95468,110.39308" id="go-to-maps2" title="Buka di Google Maps" aria-label="Buka Titik 2 di Google Maps">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Titik 3 -->
+              <article class="station-card">
+                <div class="station-thumb-wrap">
+                  <img src="images/03_Foto_3.jpeg" alt="Titik 3 - Kota Lama (Taman Srigunting)" loading="lazy" />
+                  <span class="station-zone-chip">Heritage &amp; Industri · Ch2</span>
+                  <span class="station-id-chip">T3</span>
+                </div>
+                <div class="station-body">
+                  <div>
+                    <h3 class="station-title">Kota Lama (Taman Srigunting)</h3>
+                    <p class="station-extra-label">Sensor tambahan: Kualitas Udara (MQ-135)</p>
+                  </div>
+                  <div class="station-metrics">
+                    <div class="metric-box temp">
+                      <span class="metric-label"><i class="fas fa-thermometer-half" aria-hidden="true"></i> Suhu</span>
+                      <span class="metric-val" id="home-suhu-3">--</span>
+                    </div>
+                    <div class="metric-box hum">
+                      <span class="metric-label"><i class="fas fa-tint" aria-hidden="true"></i> Kelembaban</span>
+                      <span class="metric-val" id="home-hum-3">--</span>
+                    </div>
+                  </div>
+                  <div class="station-footer">
+                    <div class="coord-group">
+                      <span>Lat: <span class="coord-val" id="lat3">-6.96732</span></span>
+                      <span>Lon: <span class="coord-val" id="long3">110.42854</span></span>
+                    </div>
+                    <a class="map-link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=-6.96732,110.42854" id="go-to-maps3" title="Buka di Google Maps" aria-label="Buka Titik 3 di Google Maps">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Titik 4 -->
+              <article class="station-card">
+                <div class="station-thumb-wrap">
+                  <img src="images/03_Foto_4.jpeg" alt="Titik 4 - Kawasan Industri Terboyo" loading="lazy" />
+                  <span class="station-zone-chip">Heritage &amp; Industri · Ch2</span>
+                  <span class="station-id-chip">T4</span>
+                </div>
+                <div class="station-body">
+                  <div>
+                    <h3 class="station-title">Kawasan Industri Terboyo</h3>
+                    <p class="station-extra-label">Sensor tambahan: Gas, Partikulat &amp; Bising</p>
+                  </div>
+                  <div class="station-metrics">
+                    <div class="metric-box temp">
+                      <span class="metric-label"><i class="fas fa-thermometer-half" aria-hidden="true"></i> Suhu</span>
+                      <span class="metric-val" id="home-suhu-4">--</span>
+                    </div>
+                    <div class="metric-box hum">
+                      <span class="metric-label"><i class="fas fa-tint" aria-hidden="true"></i> Kelembaban</span>
+                      <span class="metric-val" id="home-hum-4">--</span>
+                    </div>
+                  </div>
+                  <div class="station-footer">
+                    <div class="coord-group">
+                      <span>Lat: <span class="coord-val" id="lat4">-6.95929</span></span>
+                      <span>Lon: <span class="coord-val" id="long4">110.46844</span></span>
+                    </div>
+                    <a class="map-link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=-6.95929,110.46844" id="go-to-maps4" title="Buka di Google Maps" aria-label="Buka Titik 4 di Google Maps">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Titik 5 -->
+              <article class="station-card">
+                <div class="station-thumb-wrap">
+                  <img src="images/03_Foto_5.jpeg" alt="Titik 5 - Simpang Lima" loading="lazy" />
+                  <span class="station-zone-chip">Pusat Kota · Ch3</span>
+                  <span class="station-id-chip">T5</span>
+                </div>
+                <div class="station-body">
+                  <div>
+                    <h3 class="station-title">Simpang Lima</h3>
+                    <p class="station-extra-label">Sensor tambahan: Kualitas Udara (CO) &amp; Bising</p>
+                  </div>
+                  <div class="station-metrics">
+                    <div class="metric-box temp">
+                      <span class="metric-label"><i class="fas fa-thermometer-half" aria-hidden="true"></i> Suhu</span>
+                      <span class="metric-val" id="home-suhu-5">--</span>
+                    </div>
+                    <div class="metric-box hum">
+                      <span class="metric-label"><i class="fas fa-tint" aria-hidden="true"></i> Kelembaban</span>
+                      <span class="metric-val" id="home-hum-5">--</span>
+                    </div>
+                  </div>
+                  <div class="station-footer">
+                    <div class="coord-group">
+                      <span>Lat: <span class="coord-val" id="lat5">-6.99091</span></span>
+                      <span>Lon: <span class="coord-val" id="long5">110.42137</span></span>
+                    </div>
+                    <a class="map-link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=-6.99091,110.42137" id="go-to-maps5" title="Buka di Google Maps" aria-label="Buka Titik 5 di Google Maps">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Titik 6 -->
+              <article class="station-card">
+                <div class="station-thumb-wrap">
+                  <img src="images/03_Foto_6.jpeg" alt="Titik 6 - Lawang Sewu" loading="lazy" />
+                  <span class="station-zone-chip">Pusat Kota · Ch3</span>
+                  <span class="station-id-chip">T6</span>
+                </div>
+                <div class="station-body">
+                  <div>
+                    <h3 class="station-title">Lawang Sewu</h3>
+                    <p class="station-extra-label">Sensor tambahan: Intensitas Cahaya &amp; AQI</p>
+                  </div>
+                  <div class="station-metrics">
+                    <div class="metric-box temp">
+                      <span class="metric-label"><i class="fas fa-thermometer-half" aria-hidden="true"></i> Suhu</span>
+                      <span class="metric-val" id="home-suhu-6">--</span>
+                    </div>
+                    <div class="metric-box hum">
+                      <span class="metric-label"><i class="fas fa-tint" aria-hidden="true"></i> Kelembaban</span>
+                      <span class="metric-val" id="home-hum-6">--</span>
+                    </div>
+                  </div>
+                  <div class="station-footer">
+                    <div class="coord-group">
+                      <span>Lat: <span class="coord-val" id="lat6">-6.98510</span></span>
+                      <span>Lon: <span class="coord-val" id="long6">110.41065</span></span>
+                    </div>
+                    <a class="map-link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=-6.98510,110.41065" id="go-to-maps6" title="Buka di Google Maps" aria-label="Buka Titik 6 di Google Maps">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Titik 7 -->
+              <article class="station-card">
+                <div class="station-thumb-wrap">
+                  <img src="images/03_Foto_7.jpeg" alt="Titik 7 - Kampus UNDIP Tembalang" loading="lazy" />
+                  <span class="station-zone-chip">Semarang Atas · Ch4</span>
+                  <span class="station-id-chip">T7</span>
+                </div>
+                <div class="station-body">
+                  <div>
+                    <h3 class="station-title">Kampus UNDIP Tembalang</h3>
+                    <p class="station-extra-label">Sensor tambahan: Tekanan Udara (BMP280)</p>
+                  </div>
+                  <div class="station-metrics">
+                    <div class="metric-box temp">
+                      <span class="metric-label"><i class="fas fa-thermometer-half" aria-hidden="true"></i> Suhu</span>
+                      <span class="metric-val" id="home-suhu-7">--</span>
+                    </div>
+                    <div class="metric-box hum">
+                      <span class="metric-label"><i class="fas fa-tint" aria-hidden="true"></i> Kelembaban</span>
+                      <span class="metric-val" id="home-hum-7">--</span>
+                    </div>
+                  </div>
+                  <div class="station-footer">
+                    <div class="coord-group">
+                      <span>Lat: <span class="coord-val" id="lat7">-7.05106</span></span>
+                      <span>Lon: <span class="coord-val" id="long7">110.43773</span></span>
+                    </div>
+                    <a class="map-link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=-7.05106,110.43773" id="go-to-maps7" title="Buka di Google Maps" aria-label="Buka Titik 7 di Google Maps">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Titik 8 -->
+              <article class="station-card">
+                <div class="station-thumb-wrap">
+                  <img src="images/03_Foto_8.jpeg" alt="Titik 8 - Goa Kreo / Waduk Jatibarang" loading="lazy" />
+                  <span class="station-zone-chip">Semarang Atas · Ch4</span>
+                  <span class="station-id-chip">T8</span>
+                </div>
+                <div class="station-body">
+                  <div>
+                    <h3 class="station-title">Goa Kreo / Waduk Jatibarang</h3>
+                    <p class="station-extra-label">Sensor tambahan: Kelembapan Tanah &amp; Air</p>
+                  </div>
+                  <div class="station-metrics">
+                    <div class="metric-box temp">
+                      <span class="metric-label"><i class="fas fa-thermometer-half" aria-hidden="true"></i> Suhu</span>
+                      <span class="metric-val" id="home-suhu-8">--</span>
+                    </div>
+                    <div class="metric-box hum">
+                      <span class="metric-label"><i class="fas fa-tint" aria-hidden="true"></i> Kelembaban</span>
+                      <span class="metric-val" id="home-hum-8">--</span>
+                    </div>
+                  </div>
+                  <div class="station-footer">
+                    <div class="coord-group">
+                      <span>Lat: <span class="coord-val" id="lat8">-7.03680</span></span>
+                      <span>Lon: <span class="coord-val" id="long8">110.34722</span></span>
+                    </div>
+                    <a class="map-link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=-7.03680,110.34722" id="go-to-maps8" title="Buka di Google Maps" aria-label="Buka Titik 8 di Google Maps">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Titik 9 -->
+              <article class="station-card">
+                <div class="station-thumb-wrap">
+                  <img src="images/03_Foto_9.jpeg" alt="Titik 9 - Banyumanik" loading="lazy" />
+                  <span class="station-zone-chip">Semarang Atas · Ch4</span>
+                  <span class="station-id-chip">T9</span>
+                </div>
+                <div class="station-body">
+                  <div>
+                    <h3 class="station-title">Banyumanik</h3>
+                    <p class="station-extra-label">Sensor tambahan: Tekanan Udara (BMP280)</p>
+                  </div>
+                  <div class="station-metrics">
+                    <div class="metric-box temp">
+                      <span class="metric-label"><i class="fas fa-thermometer-half" aria-hidden="true"></i> Suhu</span>
+                      <span class="metric-val" id="home-suhu-9">--</span>
+                    </div>
+                    <div class="metric-box hum">
+                      <span class="metric-label"><i class="fas fa-tint" aria-hidden="true"></i> Kelembaban</span>
+                      <span class="metric-val" id="home-hum-9">--</span>
+                    </div>
+                  </div>
+                  <div class="station-footer">
+                    <div class="coord-group">
+                      <span>Lat: <span class="coord-val" id="lat9">-7.06230</span></span>
+                      <span>Lon: <span class="coord-val" id="long9">110.42182</span></span>
+                    </div>
+                    <a class="map-link-btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=-7.06230,110.42182" id="go-to-maps9" title="Buka di Google Maps" aria-label="Buka Titik 9 di Google Maps">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section Wilayah Studi Kota Semarang -->
+        <section class="section-block" id="wilayah">
+          <div class="section-container">
+            <div class="section-header">
+              <div class="section-eyebrow">
+                <i class="fas fa-compass" aria-hidden="true"></i> Wilayah Studi
+              </div>
+              <h2>Cakupan Geografis Kota Semarang</h2>
+              <p>Sebaran stasiun dirancang untuk merepresentasikan gradien iklim mikro dari dataran pesisir utara menuju kawasan perbukitan selatan.</p>
+            </div>
+
+            <div class="study-grid">
+              <div class="study-map-frame">
+                <iframe
+                  title="Peta Referensi Kota Semarang"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126715.79661808232!2d110.33466245!3d-7.0247226!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e708b4d3f0d024d%3A0x1e0432b9da5cb9f2!2sSemarang%2C%20Kota%20Semarang%2C%20Jawa%20Tengah!5e0!3m2!1sid!2sid!4v1734570592136!5m2!1sid!2sid"
+                  allowfullscreen=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+
+              <div class="study-info-card">
+                <div class="study-info-head">
+                  <h3>Pusat Pemantauan WebGIS Semarang</h3>
+                  <p>Jawa Tengah, Indonesia</p>
+                </div>
+                <div class="study-info-body">
+                  <div class="info-item">
+                    <span class="info-item-label">Wilayah Cakupan</span>
+                    <span class="info-item-value">
+                      Pesisir Utara (Tanjung Emas, Marina), Kota Lama &amp; Terboyo, Pusat Kota (Simpang Lima, Lawang Sewu), hingga Semarang Atas (UNDIP Tembalang, Goa Kreo, Banyumanik).
+                    </span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-item-label">Total Stasiun &amp; Channel</span>
+                    <span class="info-item-value">9 Titik Pemantauan (4 Channel ThingSpeak)</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-item-label">Interval Pembaruan</span>
+                    <span class="info-item-value">Real-Time (setiap 20 detik)</span>
+                  </div>
+                  <div class="study-info-actions">
+                    <a class="btn btn-primary" href="maps.html">
+                      <i class="fas fa-chart-line" aria-hidden="true"></i> Buka Peta &amp; Grafik Real-Time
+                    </a>
+                    <a class="btn btn-secondary" href="about.html">
+                      <i class="fas fa-user" aria-hidden="true"></i> Lihat Tim Pengembang
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="section-container footer-inner">
+          <span><strong>WebGIS Semarang</strong> &copy; 2026 Monitoring Iklim Mikro &amp; Lingkungan</span>
+          <span>Proyek Praktikum Sistem Informasi Geografis (WebGIS &amp; IoT)</span>
+        </div>
+      </footer>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
